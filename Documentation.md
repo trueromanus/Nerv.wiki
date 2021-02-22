@@ -93,8 +93,36 @@ void changeValue () {
 // AfterUI will be called if user change state from UI side (type character in TextBox e.g.). 
 
 ```
+### Get method Callback handler
 
+Sometimes need separate Property value and logic to process it. For instance, if I have property DisplayName and I set to it the value "John Smith" maybe have a condition where I need to add "Mr" or "Ms". Of course, I can use a simple way like this:  
+```csharp
+string AddPrefix(string value) {
+   // some logic
+}
 
+Property.SetValue(AddPrefix(value));
+```
+ReactiveProperty suggest you another way to do this.
+```csharp
+//in definition add getCallback callback handler
+Property = new ReactiveProperty<string>( "" , getCallback: AddPrefix );
+
+bool IsMr(string value) {
+    //some code
+}
+
+// all logic will be separated from SetValue place to callback handler
+string AddPrefix(string currentValue) {
+    return (IsMr(currentValue) ? "Mr " : "Ms ") + value;
+}
+
+// set "raw" value as usual
+void changeValue () {
+    Property.SetValue(value);
+}
+```
+In this case value stay "raw" it means value will be without prefix "Mr"/"Ms".  
 ## ReactiveContext
 
 ## Commands
