@@ -156,9 +156,16 @@ void Constructor() {
 ```
 ### Raise properties, canExecute
 
-You can raise single one property or all properties
+You can raise single one property or all properties, canExecute in all commands
+```csharp
+     var reactiveContext = new ReactiveContext();
 
-You can raise canExecute in all commands
+     //...
+
+     reactiveContext.RaiseProperty(Property); // raise single one property
+     reactiveContext.RaiseAllProperties(); // raise all attached properties in reactiveContext 
+     reactiveContext.RaiseCanExecuteCommands(); // raise all attached properties in reactiveContext 
+```
 
 ### Grouping
 
