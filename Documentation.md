@@ -18,7 +18,7 @@ public Property {
    }
 }
 ```
-Issue there what get method is symmetric, means that if user input or our code call get it will be same, but set method not.  
+Issue there what Get method is symmetric, means that if user input or our code call Get it will be same, but Set method not.  
 User input call Set method after changes in UI (and in common case don't need to raise property) but our code call Set method before it and require raise property for UI that it also figure out changes have a place.  
 What because ReactiveProperty has two different behavior for two that cases:
 1. From application code (usually ViewModel). It means we change the value as Prop.SetValue(newValue). It executing in our code.
@@ -63,6 +63,37 @@ Property.RaiseProperty(); // to let UI know about the changes need add this line
 ```
 In this example we separate set value and raise property to two lines.  
 You need manually call method RaiseProperty for raise property.
+
+### Callbacks
+
+Usually (may be not often but sometimes) you need run some code after value is changed.
+For example in pseudocode above it means add code to Set method, but it can messy and Set method easy become fat.
+In ReactiveProperty you can use callbacks:
+```csharp
+// I added two callback handlers: setCallback and setUICallback
+Property = new ReactiveProperty<int>( 1 , setCallback: AfterSet, setUICallback: AfterUI );
+
+// But what a heck it two?
+// As I mentioned above ReactiveProperty has two behavior for UI case and ViewModel case and that's why exists two callbacks.
+// setCallback - calling from ViewModel, setUICallback - calling from UI side.
+
+private void AfterSet() {
+   // what need to do after code changes in ViewModel
+}
+
+private void AfterUI() {
+   // what need to do after code changes in UI
+}
+
+void changeValue () {
+    Property.SetValue(10);
+    //after this line there will be called AfterSet.
+}
+
+// AfterUI will be called if user change state from UI side (type character in TextBox e.g.). 
+
+```
+
 
 ## ReactiveContext
 
