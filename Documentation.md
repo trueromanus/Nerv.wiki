@@ -124,5 +124,42 @@ void changeValue () {
 ```
 In this case value stay "raw" it means value will be without prefix "Mr"/"Ms".  
 ## ReactiveContext
+*ReactiveContext need for perform actions on multiple properties and commands*
+
+### Containers
+ReactiveContext it container for ReactiveProperty's and ReactiveCommand's.
+For attaching ReactiveProperty or ReactiveCommand you need call method Attach.
+```csharp
+void Constructor() {
+     // create reactive property
+     Property = new ReactiveProperty<int>( 1 );
+     // create reactive command
+     Command = new ReactiveCommand( command );
+
+     ReactiveContext reactiveContext = new ReactiveContext();
+     reactiveContext.Attach(Property);
+     reactiveContext.Attach(Command);
+}
+```
+But attaching many propeties can be bored that's why you can use method AttachAll.
+```csharp
+void Constructor() {
+     // create reactive property
+     Property = new ReactiveProperty<int>( 1 );
+     // create reactive command
+     Command = new ReactiveCommand( command );
+
+     ReactiveContext reactiveContext = new ReactiveContext();
+     reactiveContext.AttachAll(this); // parameter specify object contains properties with types ReactiveProperty/ReactiveCommand
+     // all properties and commands will be attached automatically
+}
+```
+### Raise properties, canExecute
+
+You can raise single one property or all properties
+
+You can raise canExecute in all commands
+
+### Grouping
 
 ## Commands
