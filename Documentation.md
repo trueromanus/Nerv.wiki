@@ -168,5 +168,60 @@ You can raise single one property or all properties, canExecute in all commands
 ```
 
 ### Grouping
+Often you have logic-related properties and/or commands.  
+As example you have three properties Score, Player1, Player2 and two commands AddScorePlayer1 and AddScorePlayer2.
+If Player1 or Player2 changed it means that also need raise Score, canExecute in AddScorePlayer1 and AddScorePlayer2 commands.
+```csharp
+     Score = new ReactiveProperty<string>( "" );
+     Player1 = new ReactiveProperty<int>( 0 );
+     Player2 = new ReactiveProperty<int>( 0 );
+     AddScorePlayer1 = new ReactiveCommand( addScorePlayer1, canAddScorePlayer1 );
+     AddScorePlayer2 = new ReactiveCommand( addScorePlayer2, canAddScorePlayer2 );
+
+     void RaiseRelativeThings() {
+         Score.SetValue($"{Player1.Value} : {Player2.Value}");
+         AddScorePlayer1.RaiseCanExecuteChanged();
+         AddScorePlayer2.RaiseCanExecuteChanged();
+     }
+
+     void addScorePlayer1() {
+         Player1.SetValue((value) => value + 1);
+         RaiseRelativeThings(); // after the change, you need don't forget to raise related properties and commands
+     }
+
+     void addScorePlayer2() {
+         Player2.SetValue((value) => value + 1);
+         RaiseRelativeThings(); // after the change, you need don't forget to raise related properties and commands
+     }
+```
+In this example, you need to care about what properties/commands I need to raise after I change value.
+It way can be messy and of course, you can easily forget to do it somewhere in the source code.  
+ReactiveContext suggest you anothet way to do this:
+```csharp
+     var reactiveContext = new ReactiveContext();
+     Score = new ReactiveProperty<string>( "", getCallback: DisplayScore, group: "score_group" );
+     Player1 = new ReactiveProperty<int>( 0, group: "score_group" );
+     Player2 = new ReactiveProperty<int>( 0, group: "score_group" );
+     AddScorePlayer1 = new ReactiveCommand( addScorePlayer1, canAddScorePlayer1, group: "score_group" );
+     AddScorePlayer2 = new ReactiveCommand( addScorePlayer2, canAddScorePlayer2, group: "score_group" );
+     reactiveContext.AttachAll(this);
+
+     string DisplayScore(string value) {
+         return Score.SetValue($"{Player1.Value} : {Player2.Value}");
+     }
+
+     void addScorePlayer1() {
+         Player1.SetValue((value) => value + 1);
+         reactiveContext.RaiseProperty(Player1);
+     }
+
+     void addScorePlayer2() {
+         Player2.SetValue((value) => value + 1);
+         reactiveContext.RaiseProperty(Player2);
+     }
+```
+The difference with previous source code in use ReactiveContext and adding parameter group to all properties and commands.
+When called code **reactiveContext.RaiseProperty(PlayerX);** reactive context finds all related properties and commands with the same group as passed property and raises it.
+In this case, you don't need to write code for raise properties and commands all work to do ReactiveContext.
 
 ## Commands
