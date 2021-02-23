@@ -134,7 +134,7 @@ void Constructor() {
      // create reactive property
      Property = new ReactiveProperty<int>( 1 );
      // create reactive command
-     Command = new ReactiveCommand( command );
+     Command = new ParameterlessCommand( command );
 
      ReactiveContext reactiveContext = new ReactiveContext();
      reactiveContext.Attach(Property);
@@ -147,7 +147,7 @@ void Constructor() {
      // create reactive property
      Property = new ReactiveProperty<int>( 1 );
      // create reactive command
-     Command = new ReactiveCommand( command );
+     Command = new ParameterlessCommand( command );
 
      ReactiveContext reactiveContext = new ReactiveContext();
      reactiveContext.AttachAll(this); // parameter specify object contains properties with types ReactiveProperty/ReactiveCommand
@@ -175,8 +175,8 @@ If Player1 or Player2 changed it means that also need raise Score, canExecute in
      Score = new ReactiveProperty<string>( "" );
      Player1 = new ReactiveProperty<int>( 0 );
      Player2 = new ReactiveProperty<int>( 0 );
-     AddScorePlayer1 = new ReactiveCommand( addScorePlayer1, canAddScorePlayer1 );
-     AddScorePlayer2 = new ReactiveCommand( addScorePlayer2, canAddScorePlayer2 );
+     AddScorePlayer1 = new ParameterlessCommand( addScorePlayer1, canAddScorePlayer1 );
+     AddScorePlayer2 = new ParameterlessCommand( addScorePlayer2, canAddScorePlayer2 );
 
      void RaiseRelativeThings() {
          Score.SetValue($"{Player1.Value} : {Player2.Value}");
@@ -202,8 +202,8 @@ ReactiveContext suggest you anothet way to do this:
      Score = new ReactiveProperty<string>( "", getCallback: DisplayScore, group: "score_group" );
      Player1 = new ReactiveProperty<int>( 0, group: "score_group" );
      Player2 = new ReactiveProperty<int>( 0, group: "score_group" );
-     AddScorePlayer1 = new ReactiveCommand( addScorePlayer1, canAddScorePlayer1, group: "score_group" );
-     AddScorePlayer2 = new ReactiveCommand( addScorePlayer2, canAddScorePlayer2, group: "score_group" );
+     AddScorePlayer1 = new ParameterlessCommand( addScorePlayer1, canAddScorePlayer1, group: "score_group" );
+     AddScorePlayer2 = new ParameterlessCommand( addScorePlayer2, canAddScorePlayer2, group: "score_group" );
      reactiveContext.AttachAll(this);
 
      string DisplayScore(string value) {
@@ -225,3 +225,48 @@ When called code **reactiveContext.RaiseProperty(PlayerX);** reactive context fi
 In this case, you don't need to write code for raise properties and commands all work to do ReactiveContext.
 
 ## Commands
+**ParameterlessCommand** and **ParameterfulCommand** have same api and implement interface **ICommand** from **System.Windows.Input**.
+Difference beetween it that ParameterfulCommand have parameter and Generic type in definition.
+How use these classes:
+```csharp
+void Constructor() {
+     // create command without parameter and without canExecute handler
+     // it means that command always will be active
+     Command = new ParameterlessCommand( command ); 
+     // create command without parameter and with canExecute handler
+     // it means that command will be check own activity calling canExecute method and if only it return true execute command
+     CommandCanExecute = new ParameterlessCommand( command2, canExecute ); 
+
+     // create command with parameter and without canExecute handler
+     // it means that command always will be active and to it will be passed parameter from xaml
+     ParameterCommand = new ParameterlessCommand<string>( parameterCommand );
+     // create command with parameter and without canExecute handler
+     // it means that command always will be active and to it will be passed parameter from xaml
+     ParameterCommandCanExecute = new ParameterlessCommand<string>( parameterCommand2, parameterCanExecute );
+}
+
+void command() {
+    // add command logic here
+}
+
+bool canExecute() {
+    return a == b ? true : false;
+}
+
+void command2() {
+    // add command logic here
+}
+
+void parameterCommand(string value) {
+    // add command logic here based on parameter value
+}
+
+void parameterCommand2(string value) {
+    // add command logic here based on parameter value
+}
+
+bool parameterCanExecute(string value) {
+    return value == "yahoo" ? true : false;
+}
+
+```
