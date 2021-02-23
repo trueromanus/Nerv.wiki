@@ -225,7 +225,7 @@ When called code **reactiveContext.RaiseProperty(PlayerX);** reactive context fi
 In this case, you don't need to write code for raise properties and commands all work to do ReactiveContext.
 
 ## Commands
-**ParameterlessCommand** and **ParameterfulCommand** have same api and implement interface **ICommand** from **System.Windows.Input**.
+**ParameterlessCommand** and **ParameterfulCommand** have same api and implement interface **ICommand** from **System.Windows.Input**.  
 Difference beetween it that ParameterfulCommand have parameter and Generic type in definition.
 How use these classes:
 ```csharp
